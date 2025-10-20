@@ -50,17 +50,15 @@ class WebDependency(ExternalDependency):
         return "/".join(path.split("\\"))
 
     def unpack(compressed_file_path, destination, internal_path, compression_type):
+
+        # Filter the files inside to only the ones that are inside the important folder
+        files_to_extract = [name for name in files_in_volume if linux_internal_path in name]
         '''
         compressed_file_path: name of compressed file to unpack.
         destination: directory you would like it unpacked into.
         internal_path: internal structure of the compressed volume that you would like extracted.
         compression_type: type of compression. tar and zip supported.
         '''
-
-        # First, we will open the file depending on the type of compression we're dealing with.
-
-        # tarfile and zipfile both use the Linux path seperator / instead of using os.sep
-        linux_internal_path = WebDependency.linuxize_path(internal_path)
 
         if compression_type == "zip":
             logging.info(f"{compressed_file_path} is a zip file, trying to unpack it.")
@@ -76,12 +74,14 @@ class WebDependency(ExternalDependency):
         else:
             raise RuntimeError(f"{compressed_file_path} was labeled as {compression_type}, which is not supported.")
 
-        # Filter the files inside to only the ones that are inside the important folder
-        files_to_extract = [name for name in files_in_volume if linux_internal_path in name]
-
         for file in files_to_extract:
             _ref.extract(member=file, path=destination)
         _ref.close()
+
+        # First, we will open the file depending on the type of compression we're dealing with.
+
+        # tarfile and zipfile both use the Linux path seperator / instead of using os.sep
+        linux_internal_path = WebDependency.linuxize_path(internal_path)
 
     def get_internal_path_root(outer_dir, internal_path):
         temp_path_root = internal_path.split(os.sep)[0] if os.sep in internal_path else internal_path

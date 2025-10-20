@@ -29,46 +29,6 @@ class PathEnv(object):
 
 
 class DescriptorFile(object):
-    def __init__(self, file_path):
-        super(DescriptorFile, self).__init__()
-
-        self.file_path = file_path
-        self.descriptor_contents = None
-
-        with open(file_path, 'r') as file:
-            try:
-                self.descriptor_contents = yaml.safe_load(file)
-            except:
-                pass  # We'll pick up this error when looking at the data.
-
-        #
-        # Make sure that we loaded the file successfully.
-        #
-        if self.descriptor_contents is None:
-            raise ValueError(
-                "Could not load contents of descriptor file '%s'!" % file_path)
-
-        # The file path is an implicit descriptor field.
-        self.descriptor_contents['descriptor_file'] = self.file_path
-
-        # All files require a scope.
-        if 'scope' not in self.descriptor_contents:
-            raise ValueError("File '%s' missing required field '%s'!" %
-                             (self.file_path, 'scope'))
-
-        # If a file has flags, make sure they're sane.
-        if 'flags' in self.descriptor_contents:
-            # If a flag requires a name, make sure a name is provided.
-            for name_required in ('set_shell_var', 'set_build_var'):
-                if name_required in self.descriptor_contents['flags']:
-                    if 'var_name' not in self.descriptor_contents:
-                        raise ValueError(
-                            "File '%s' has a flag requesting a var, but does not provide 'var_name'!" % self.file_path)
-
-        # clean up each string item for more reliable processing
-        for (k, v) in self.descriptor_contents.items():
-            if(isinstance(v, str)):
-                self.descriptor_contents[k] = self.sanitize_string(v)
 
     #
     # Clean up a string "value" in the descriptor file.
